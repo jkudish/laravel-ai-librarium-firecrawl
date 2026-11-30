@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Sleep;
 use Illuminate\Validation\ValidationException;
+use Jkudish\LaravelAiLibrarium\Exceptions\SelectionException;
 use Jkudish\LaravelAiLibrarium\Execution\DriverRequest;
 use Jkudish\LaravelAiLibrarium\Execution\RunRuntime;
 use Jkudish\LaravelAiLibrarium\Facades\Librarium;
@@ -59,12 +60,23 @@ function engineObservation(): array
 
 it('registers built-in and custom engines as named-only surface sources while search stays in core', function (): void {
     $sources = Librarium::sources();
-    expect(array_column($sources['engines'], 'id'))->toBe(['chatgpt', 'gemini-app', 'google-ai-mode', 'google-ai-overview', 'copilot', 'example-ai']);
+    expect(array_column($sources['engines'], 'configured', 'id'))->toBe([
+        'chatgpt' => true,
+        'gemini-app' => true,
+        'google-ai-mode' => true,
+        'google-ai-overview' => true,
+        'copilot' => true,
+        'bing-ai-mode' => false,
+        'example-ai' => true,
+    ]);
     $plan = Librarium::research('q')->only(['example-ai', 'chatgpt'])->dryRun();
     expect(array_column($plan->toArray()['results'], 'source'))->toBe(['chatgpt', 'example-ai'])
         ->and($plan->result('chatgpt')['observation'])->toBe('surface')
         ->and(Librarium::find($plan->id()))->toBeNull()
         ->and(array_column(Librarium::research('q')->dryRun()->toArray()['results'], 'source'))->toBe(['firecrawl']);
+    expect(fn () => Librarium::research('q')->only(['bing-ai-mode'])->queue())
+        ->toThrow(SelectionException::class, 'not_configured');
+    Bus::assertNothingDispatched();
     Http::assertNothingSent();
 });
 
