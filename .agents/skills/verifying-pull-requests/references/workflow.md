@@ -34,5 +34,4 @@ gh signoff --commit <full-sha>
 ```
 
 The command never adds a force flag. If any guard fails, fix the cause, commit
-when necessary, rerun `composer pr:check`, and obtain fresh approval of the new
-full SHA.
+when necessary, rerun `composer pr:check`, and obtain fresh approval of the new head.

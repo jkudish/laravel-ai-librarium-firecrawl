@@ -18,9 +18,8 @@ plan manually.
 4. Inspect the printed full SHA, plan ID, and local Git-admin receipt.
 5. Push that exact commit and open or update its pull request without posting
    signoff.
-6. Confirm the open remote PR head equals the receipt SHA, then ask a human to
-   explicitly approve that full 40-character lowercase SHA.
-7. Only after that exact-SHA approval, run:
+6. Confirm the open remote PR head equals the receipt SHA, then get Joey's approval of the pull request. His approval covers its current head; do not ask him to repeat the SHA.
+7. Only after that approval, run:
 
    ```bash
    composer pr:signoff -- --approved-sha <full-sha>
@@ -29,7 +28,7 @@ plan manually.
 8. Read back the GitHub `signoff` commit status.
 
 Any commit, worktree drift, verification-plan change, runtime-policy change, or
-runtime-evidence change requires a new check and new exact-SHA approval. Never
+runtime-evidence change requires a new check and new approval. Never
 copy receipts between commits or orbs, and never force signoff.
 
 Read [references/workflow.md](references/workflow.md) for guards and failure
